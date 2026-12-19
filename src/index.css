@@ -1,0 +1,123 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --font-sans: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, sans-serif;
+  --font-bn: "Hind Siliguri", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --paper-bg: #f7f3ea;
+  --paper-rule: rgba(120, 108, 90, 0.14);
+  --grid-line: rgba(120, 108, 90, 0.12);
+  --grid-major: rgba(120, 108, 90, 0.22);
+  --surface: #ffffff;
+  --surface-muted: #f2ece0;
+  --ink: #1c1917;
+  --ink-muted: #57534e;
+  --border-hairline: rgba(28, 25, 23, 0.11);
+  --crimson: #b91c1c;
+  --crimson-soft: #fef2f2;
+}
+
+.dark {
+  --paper-bg: #121110;
+  --paper-rule: rgba(255, 248, 235, 0.055);
+  --grid-line: rgba(255, 248, 235, 0.05);
+  --grid-major: rgba(255, 248, 235, 0.1);
+  --surface: #1b1917;
+  --surface-muted: #24211e;
+  --ink: #f5f2eb;
+  --ink-muted: #a8a29e;
+  --border-hairline: rgba(255, 248, 235, 0.11);
+  --crimson: #dc2626;
+  --crimson-soft: rgba(220, 38, 38, 0.16);
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--paper-bg);
+    color: var(--ink);
+    min-height: 100%;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--crimson);
+    outline-offset: 2px;
+  }
+}
+
+.notebook-backdrop {
+  background-color: var(--paper-bg);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 39px,
+    var(--paper-rule) 39px,
+    var(--paper-rule) 40px
+  );
+}
+
+.whiteboard-grid {
+  background-color: #fbf8f1;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px);
+  background-size:
+    20px 20px,
+    20px 20px,
+    100px 100px,
+    100px 100px;
+}
+
+.dark .whiteboard-grid {
+  background-color: #161412;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px);
+}
+
+.font-formula {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth hairline scrollbars inside drawers */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(120, 113, 108, 0.28);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 113, 108, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
