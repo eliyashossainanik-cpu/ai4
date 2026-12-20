@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
-  Flame,
   Loader2,
   MessageSquare,
   Mic,
@@ -54,12 +53,10 @@ const STORAGE_KEYS = {
   savedLessons: 'restartai_saved_lessons_v2',
   lang: 'restartai_lang_v1',
   theme: 'restartai_theme_v1',
-  quota: 'restartai_quota_v1',
   bestQuiz: 'restartai_best_quiz_v1',
   voiceTone: 'restartai_voice_tone_v1',
 };
 
-const QUOTA_DAILY_MAX = 100;
 const SPEEDS = [0.75, 1, 1.25, 1.5] as const;
 
 function readJsonStorage<T>(key: string, fallback: T): T {
@@ -69,10 +66,6 @@ function readJsonStorage<T>(key: string, fallback: T): T {
   } catch {
     return fallback;
   }
-}
-
-function getTodayIso(): string {
-  return new Date().toISOString().slice(0, 10);
 }
 
 export default function App() {
@@ -122,14 +115,6 @@ export default function App() {
   const [bestQuizScore, setBestQuizScore] = useState<number | null>(() =>
     readJsonStorage<number | null>(STORAGE_KEYS.bestQuiz, null),
   );
-  const [quotaRemaining, setQuotaRemaining] = useState<number>(() => {
-    const stored = readJsonStorage<{ date: string; remaining: number } | null>(
-      STORAGE_KEYS.quota,
-      null,
-    );
-    if (!stored || stored.date !== getTodayIso()) return QUOTA_DAILY_MAX;
-    return Math.max(0, Math.min(QUOTA_DAILY_MAX, stored.remaining));
-  });
 
   const [tutorMessages, setTutorMessages] = useState<TutorMessage[]>([]);
 
@@ -187,13 +172,6 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.savedLessons, JSON.stringify(savedLessons));
   }, [savedLessons]);
-
-  useEffect(() => {
-    localStorage.setItem(
-      STORAGE_KEYS.quota,
-      JSON.stringify({ date: getTodayIso(), remaining: quotaRemaining }),
-    );
-  }, [quotaRemaining]);
 
   useEffect(() => {
     if (bestQuizScore !== null) {
@@ -320,9 +298,6 @@ export default function App() {
       setCurrentStepIndex(0);
       setReplayNonce((n) => n + 1);
       setIsPlaying(false);
-      if (!data.cached) {
-        setQuotaRemaining((prev) => Math.max(0, prev - 1));
-      }
     } catch (err) {
       setErrorBanner(
         err instanceof Error
@@ -422,7 +397,6 @@ export default function App() {
     });
   };
 
-  const fmtQuota = (n: number) => (lang === 'bn' ? toBengaliDigits(n) : String(n));
   const activeToneLabel = VOICE_TONE_OPTIONS.find((v) => v.id === voiceTone);
 
   return (
@@ -596,29 +570,18 @@ export default function App() {
                 </div>
               </form>
 
-              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[var(--ink-muted)]">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span className="font-medium">{copy.popularLabel}</span>
-                  {POPULAR_PROMPTS[lang].map((q) => (
-                    <button
-                      key={q}
-                      type="button"
-                      onClick={() => void handleGenerateLesson(q)}
-                      className="hover:text-[#b91c1c] hover:underline transition-colors whitespace-nowrap"
-                    >
-                      {q}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex items-center gap-1 font-medium tabular-nums shrink-0">
-                  <Flame className="h-3.5 w-3.5 text-[#b91c1c]" />
-                  <span>
-                    {lang === 'bn'
-                      ? `${copy.quotaLabel} ${fmtQuota(quotaRemaining)}/${fmtQuota(QUOTA_DAILY_MAX)}`
-                      : `${fmtQuota(quotaRemaining)}/${fmtQuota(QUOTA_DAILY_MAX)} ${copy.quotaLabel}`}
-                  </span>
-                </div>
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs text-[var(--ink-muted)]">
+                <span className="font-medium">{copy.popularLabel}</span>
+                {POPULAR_PROMPTS[lang].map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => void handleGenerateLesson(q)}
+                    className="hover:text-[#b91c1c] hover:underline transition-colors whitespace-nowrap"
+                  >
+                    {q}
+                  </button>
+                ))}
               </div>
             </section>
 
@@ -1031,8 +994,6 @@ export default function App() {
           <DashboardView
             lang={lang}
             savedLessons={savedLessons}
-            quotaRemaining={quotaRemaining}
-            quotaTotal={QUOTA_DAILY_MAX}
             bestQuizScore={bestQuizScore}
             onOpenLesson={(saved) => {
               setLesson(saved);

@@ -103,7 +103,6 @@ export interface UiCopy {
   explainBtn: string;
   generatingBtn: string;
   popularLabel: string;
-  quotaLabel: string;
   lessonBadge: string;
   redrawBtn: string;
   exportDiagramBtn: string;
@@ -140,7 +139,6 @@ export function getUiCopy(lang: Lang): UiCopy {
       explainBtn: 'Draw & Explain',
       generatingBtn: 'Drawing...',
       popularLabel: 'Popular:',
-      quotaLabel: 'left',
       lessonBadge: 'Lesson',
       redrawBtn: 'Redraw',
       exportDiagramBtn: 'PNG',
@@ -175,7 +173,6 @@ export function getUiCopy(lang: Lang): UiCopy {
     explainBtn: 'এঁকে বোঝাও',
     generatingBtn: 'আঁকছি...',
     popularLabel: 'জনপ্রিয়:',
-    quotaLabel: 'বাকি',
     lessonBadge: 'লেসন',
     redrawBtn: 'আবার আঁকো',
     exportDiagramBtn: 'PNG',

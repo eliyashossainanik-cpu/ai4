@@ -6,8 +6,6 @@ import { toBengaliDigits } from '../utils/lessonState';
 interface DashboardViewProps {
   lang: Lang;
   savedLessons: LiveSketchLesson[];
-  quotaRemaining: number;
-  quotaTotal: number;
   bestQuizScore: number | null;
   onOpenLesson: (lesson: LiveSketchLesson) => void;
   onDeleteLesson: (id: string) => void;
@@ -16,13 +14,12 @@ interface DashboardViewProps {
 export const DashboardView: React.FC<DashboardViewProps> = ({
   lang,
   savedLessons,
-  quotaRemaining,
-  quotaTotal,
   bestQuizScore,
   onOpenLesson,
   onDeleteLesson,
 }) => {
   const fmt = (n: number) => (lang === 'bn' ? toBengaliDigits(n) : String(n));
+  const totalFlashcards = savedLessons.reduce((sum, item) => sum + item.flashcards.length, 0);
 
   return (
     <section className="mx-auto flex w-full max-w-[1220px] flex-col gap-5">
@@ -48,10 +45,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface)] p-5">
           <p className="text-xs font-medium text-[var(--ink-muted)]">
-            {lang === 'bn' ? 'আজকের প্রশ্ন বাকি' : 'Daily Questions Left'}
+            {lang === 'bn' ? 'সংরক্ষিত ফ্ল্যাশকার্ড' : 'Saved Flashcards'}
           </p>
           <p className="font-formula mt-1 text-3xl font-bold text-[var(--ink)]">
-            {fmt(quotaRemaining)}/{fmt(quotaTotal)}
+            {fmt(totalFlashcards)}
           </p>
         </div>
       </div>
